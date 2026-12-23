@@ -60,7 +60,7 @@ function settingsPage() {
         <div class="err" role="alert"></div>
         <div class="row"><button class="btn" type="submit" value="signup">${icon('user-plus')}Create account</button><button class="btn primary" type="submit" value="login">${icon('login-2')}Sign in</button></div>
       </form>`}
-    <p class="small muted" style="margin-top:28px">Engine: <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> · Board: <a href="https://github.com/lichess-org/chessground">chessground</a> · Rules: <a href="https://github.com/jhlywa/chess.js">chess.js</a> · Move sources: <a href="https://github.com/jaredartt/nuchess/blob/main/SOURCES.md">SOURCES.md</a></p>
+    <p class="small muted" style="margin-top:28px">Engine: <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> · Board: <a href="https://github.com/lichess-org/chessground">chessground</a> · Rules: <a href="https://github.com/jhlywa/chess.js">chess.js</a></p>
   </div>`;
   view.querySelectorAll('[data-theme-opt]').forEach((b) => (b.onclick = () => {
     saveSettings({ theme: b.dataset.themeOpt });
