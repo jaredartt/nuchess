@@ -26,10 +26,10 @@ h2 { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: u
 .logo, .dia { display: inline-block; width: 14px; height: 14px; background: var(--blue); transform: rotate(45deg); border-radius: 2px; flex: none; }
 
 #nav { position: fixed; inset: auto 0 0 0; z-index: 30; display: flex; justify-content: space-around; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
-#nav a { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 11px 22px 8px; font-size: 11px; color: var(--muted); transition: color .25s var(--ease); }
-#nav a i { width: 9px; height: 9px; transform: rotate(45deg); border: 1.5px solid currentColor; transition: background .25s var(--ease), transform .4s var(--ease); }
+#nav a { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 22px 6px; font-size: 11px; color: var(--muted); transition: color .25s var(--ease); }
+#nav a .ti { width: 23px; height: 23px; transition: transform .4s var(--ease); }
 #nav a.on { color: var(--blue); }
-#nav a.on i { background: currentColor; transform: rotate(225deg) scale(1.15); }
+#nav a.on .ti { transform: translateY(-2px) scale(1.08); }
 #nav .brand { display: none; }
 
 #view { max-width: 560px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 16px) var(--pad) calc(env(safe-area-inset-bottom) + 84px); }
@@ -71,7 +71,11 @@ a.card:active, button.card:active, .btn:active { transform: scale(.98); }
 /* trainer */
 .trainhead { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; min-height: 36px; }
 .back { width: 36px; height: 36px; display: grid; place-items: center; flex: none; }
-.back::before { content: ''; width: 9px; height: 9px; border-left: 2px solid; border-bottom: 2px solid; transform: rotate(45deg); }
+.back .ti { width: 24px; height: 24px; }
+.ti { width: 18px; height: 18px; flex: none; }
+.seg button { display: flex; align-items: center; justify-content: center; gap: 7px; }
+.setting .lbl { display: flex; align-items: center; gap: 12px; }
+.btn span { white-space: nowrap; }
 .trainhead .title { font-weight: 600; line-height: 1.2; }
 .boardrow { display: flex; gap: 8px; align-items: stretch; margin: 0 calc(8px - var(--pad)); }
 .evalbar { position: relative; width: 18px; flex: none; border-radius: 4px; overflow: hidden; background: var(--bar-black); border: 1px solid var(--line); }

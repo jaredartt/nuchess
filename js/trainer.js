@@ -6,6 +6,7 @@ import { explain, sanOf, uciMove } from './coach.js';
 import { analyse, warm } from './engine.js';
 import { LINES, ROOT, nodeAfter } from './book.js';
 import { settings, lineState, recordRun } from './store.js';
+import { icon } from './icons.js';
 
 const $ = (el, q) => el.querySelector(q);
 const bookScore = (node) => (node.mate !== undefined ? { mate: node.mate } : { cp: node.cp });
@@ -20,7 +21,7 @@ export function trainer(view, { mode, lineId }) {
   const title = mode === 'analyse' ? 'Analyse' : line.name;
   view.innerHTML = `
     <div class="trainer">
-      <div class="trainhead"><a class="back" href="${mode === 'analyse' ? '#/' : '#/scotch'}" aria-label="Back"></a>
+      <div class="trainhead"><a class="back" href="${mode === 'analyse' ? '#/' : '#/scotch'}" aria-label="Back">${icon('chevron-left')}</a>
         <div class="grow"><div class="title">${title}</div><div class="small muted sub"></div></div></div>
       <div class="boardrow">
         <div class="evalbar" role="img"><div class="fill"></div><div class="mid"></div><div class="num"></div></div>
@@ -260,10 +261,12 @@ export function trainer(view, { mode, lineId }) {
     start();
   }
 
+  const ICONS = { Undo: 'arrow-back-up', Reset: 'refresh', Restart: 'refresh', Again: 'rotate-2', 'Try again': 'rotate-2',
+    Hint: 'bulb', 'Best move': 'sparkles', Analyse: 'zoom-question', 'Next line': 'chevron-right' };
   function btn(label, fn, primary, disabled) {
     const b = document.createElement('button');
     b.className = 'btn' + (primary ? ' primary' : '');
-    b.textContent = label;
+    b.innerHTML = icon(ICONS[label]) + `<span>${label}</span>`;
     b.disabled = !!disabled;
     b.onclick = fn;
     return b;
@@ -273,7 +276,7 @@ export function trainer(view, { mode, lineId }) {
     let list;
     if (mode === 'analyse') list = [btn('Undo', undo, false, !history.length), btn('Reset', restart), btn('Best move', hint, true, chess.isGameOver())];
     else if (finished) {
-      list = [btn('Again', restart), btn('Analyse from here', () => {
+      list = [btn('Again', restart), btn('Analyse', () => {
         sessionStorage.setItem('nu.from', JSON.stringify(history.map((h) => h.uci)));
         location.hash = '#/explore';
       }), btn('Next line', () => {

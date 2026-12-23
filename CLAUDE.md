@@ -16,7 +16,7 @@ for technical approval.
 ## Layout
 - `js/app.js` screens and routing · `js/trainer.js` board screen · `js/board.js` chessground wrapper
 - `js/classify.js` chess.com-style grading · `js/coach.js` explanations · `js/engine.js` Stockfish worker
-- `js/store.js` settings, progress, account sync · `css/app.css` all styling (tokens at the top)
+- `js/store.js` settings, progress, account sync · `css/app.css` all styling (tokens at the top) · `js/icons.js` Tabler icons (copy new ones from tabler.io/icons)
 - `data/scotch.js` generated repertoire: see `tools/README.md`
 - `SOURCES.md` the source of every move
 
