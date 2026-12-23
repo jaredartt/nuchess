@@ -1,0 +1,7 @@
+{
+  "name": "nuchess-api",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "d1_databases": [{ "binding": "DB", "database_name": "nuchess", "database_id": "1809e72c-af7a-464a-9a90-0a2409a1e118" }]
+}
