@@ -107,6 +107,9 @@ a.card:active, button.card:active, .btn:active { transform: scale(.98); }
 .coach p + p { margin-top: 5px; }
 .coach a { color: var(--blue); }
 
+/* Keep the buttons in reach above the tab bar when the coach has a lot to say. */
+.controls { position: sticky; bottom: calc(env(safe-area-inset-bottom) + 57px); z-index: 10; background: var(--bg); padding: 8px 0; margin-top: -8px; }
+
 .seg { display: flex; background: var(--raised); border-radius: 10px; padding: 3px; }
 .seg button { flex: 1; min-height: 38px; border-radius: 8px; font-size: 14px; color: var(--muted); transition: background .3s var(--ease), color .3s; }
 .seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px #0002; }
@@ -147,5 +150,6 @@ cg-board square.check { background: radial-gradient(#e0484899, transparent 70%);
   .trainer { display: grid; grid-template-columns: minmax(0, min(640px, calc(100vh - 80px))) minmax(300px, 400px); grid-template-rows: auto auto auto 1fr; column-gap: 28px; justify-content: center; align-content: start; }
   .trainer .boardrow { grid-column: 1; grid-row: 1 / span 4; margin: 0; align-self: start; }
   .trainer > :not(.boardrow) { grid-column: 2; align-self: start; }
+  .controls { position: static; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

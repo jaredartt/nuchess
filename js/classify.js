@@ -72,6 +72,10 @@ export function classify({ fen, uci, before, after, book, prevLoss = 0 }) {
   const isBest = bestLine.pv[0] === uci;
   const was = mine(bestLine);
   const now = mine(after.lines[0]);
+  // Any mating move is as good as it gets, even if the engine listed another mate first.
+  const played = new Chess(fen);
+  played.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+  if (played.isCheckmate()) return { grade: c.moves().length === 1 ? 'forced' : 'best', loss: 0 };
   const loss = isBest ? 0 : Math.max(0, was - now);
   const second = before.lines.find((l) => l.pv[0] !== uci);
   const alt = second ? mine(second) : null;

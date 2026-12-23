@@ -137,11 +137,14 @@ export function trainer(view, { mode, lineId }) {
     paint(false);
     think(true);
     say('Checking ' + last().san + '…');
+    pending = 'check'; // no hints until the grade is in
+    controls();
     const t = ++token;
     const bookChild = parent?.children.find((c) => c.uci === uci);
     const [before, after] = await Promise.all([evaluate(fen), evaluate(chess.fen())]);
     if (!alive || t !== token) return;
     think(false);
+    pending = null;
     const c = classify({ fen, uci, before, after, book: !!bookChild, prevLoss });
     let grade = c.grade;
     if (bookChild) grade = bookChild.grade;
@@ -240,6 +243,7 @@ export function trainer(view, { mode, lineId }) {
     if (!history.length) return;
     token++;
     think(false);
+    pending = null;
     chess.undo();
     history.pop();
     board.badge(null);
@@ -274,7 +278,7 @@ export function trainer(view, { mode, lineId }) {
   function controls() {
     const el = $(view, '.controls');
     let list;
-    if (mode === 'analyse') list = [btn('Undo', undo, false, !history.length), btn('Reset', restart), btn('Best move', hint, true, chess.isGameOver())];
+    if (mode === 'analyse') list = [btn('Undo', undo, false, !history.length), btn('Reset', restart), btn('Best move', hint, true, pending === 'check' || chess.isGameOver())];
     else if (finished) {
       list = [btn('Again', restart), btn('Analyse', () => {
         sessionStorage.setItem('nu.from', JSON.stringify(history.map((h) => h.uci)));
@@ -285,7 +289,7 @@ export function trainer(view, { mode, lineId }) {
         location.hash = `#/train/${mode}/${next.id}`;
       }, true)];
     } else if (pending === 'retry') list = [btn('Try again', retry, true)];
-    else list = [btn('Restart', restart, false, !history.length), btn('Hint', hint, true, pending === 'reply' || !myTurn())];
+    else list = [btn('Restart', restart, false, !history.length), btn('Hint', hint, true, !!pending || !myTurn())];
     el.replaceChildren(...list);
   }
 
