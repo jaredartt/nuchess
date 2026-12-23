@@ -94,7 +94,13 @@ a.card:active, button.card:active, .btn:active { transform: scale(.98); }
 .good { --g: #63718c; } .book { --g: #52555f; } .forced { --g: #52555f; } .inaccuracy { --g: #a97b0e; }
 .miss { --g: #b4551d; } .mistake { --g: #c2601b; } .blunder { --g: #c23b3b; }
 
-.moveslist { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 10px 0 4px; min-height: 38px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.movesbar { display: flex; align-items: center; gap: 4px; padding: 4px 0; }
+.step { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); transition: transform .3s var(--ease), opacity .25s; }
+.step:active { transform: scale(.94); }
+.step[disabled] { opacity: .35; pointer-events: none; }
+.step .ti { width: 22px; height: 22px; }
+.moveslist b.on { color: var(--blue); }
+.moveslist { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 0 4px; font-size: 13px; color: var(--muted); white-space: nowrap; }
 .moveslist b { color: var(--ink); font-weight: 560; }
 
 .coach { display: flex; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; min-height: 108px; margin: 6px 0 10px; }

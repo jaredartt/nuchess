@@ -17,6 +17,7 @@ export function trainer(view, { mode, lineId }) {
   if (mode === 'practice' && !line) line = pickLine();
   let history = []; // {uci, san, from, to, captured, node, grade, loss}
   let clean = true, finished = false, pending = null, hinted = false, token = 0, alive = true;
+  let viewing = null, liveCoach = null; // viewing = number of moves shown while looking back
 
   const title = mode === 'analyse' ? 'Analyse' : line.name;
   view.innerHTML = `
@@ -27,7 +28,11 @@ export function trainer(view, { mode, lineId }) {
         <div class="evalbar" role="img"><div class="fill"></div><div class="mid"></div><div class="num"></div></div>
         <div class="boardwrap"><div class="cg"></div></div>
       </div>
-      <div class="moveslist" aria-label="Moves"></div>
+      <div class="movesbar">
+        <button class="step prev" aria-label="Previous move">${icon('chevron-left')}</button>
+        <div class="moveslist" aria-label="Moves"></div>
+        <button class="step next" aria-label="Next move">${icon('chevron-right')}</button>
+      </div>
       <div class="coach" aria-live="polite"><i class="dia"></i><div class="body"></div></div>
       <div class="row controls"></div>
     </div>`;
@@ -94,12 +99,56 @@ export function trainer(view, { mode, lineId }) {
     if (alive && t === token) barFor(a);
   }
 
+  function paintMoves() {
+    const list = $(view, '.moveslist');
+    const shown = viewing ?? history.length;
+    list.innerHTML = history.map((h, i) => `${i % 2 ? '' : `<span>${i / 2 + 1}.</span>`}<b${i === shown - 1 ? ' class="on"' : ''}>${h.san}</b>`).join('');
+    const on = list.querySelector('.on');
+    list.scrollLeft = on ? on.offsetLeft - list.offsetLeft - list.clientWidth / 2 : 0;
+  }
   function paint(interactive = true) {
     board.set(chess, { interactive, last: last() });
-    const list = $(view, '.moveslist');
-    list.innerHTML = history.map((h, i) => `${i % 2 ? '' : `<span>${i / 2 + 1}.</span>`}<b>${h.san}</b>`).join('');
-    list.scrollLeft = list.scrollWidth;
+    paintMoves();
   }
+
+  /* ---------- stepping back and forth ---------- */
+  function positionAt(k) {
+    const c = new Chess();
+    for (const h of history.slice(0, k)) uciMove(c, h.uci);
+    return c;
+  }
+
+  async function step(d) {
+    const from = viewing ?? history.length;
+    const k = Math.max(0, Math.min(history.length, from + d));
+    if (k === from) return;
+    if (viewing === null) liveCoach = $(view, '.body');
+    const t = ++token;
+    think(false);
+    board.badge(null);
+    board.arrow(null);
+    const live = k === history.length;
+    viewing = live ? null : k;
+    const c = live ? chess : positionAt(k);
+    const h = history[k - 1];
+    const grade = h && (h.grade || h.node?.grade);
+    board.set(c, { interactive: mode === 'analyse' || (live && !finished && !pending), last: h });
+    if (grade) board.badge(h.to, grade, GRADES[grade].mark);
+    paintMoves();
+    if (live) {
+      $(view, '.body').replaceWith(liveCoach);
+      if (!finished && !pending && myTurn()) prompt_();
+    } else if (h) say(h.san, h.node ? [h.node.note] : [], grade);
+    else say('Start', ['Use the arrows to step through the moves.']);
+    controls();
+    const n = nodeAfter(history.slice(0, k).map((x) => x.san));
+    if (n) return showEval(n === ROOT ? { cp: ROOT.cp ?? 30 } : bookScore(n));
+    const a = await evaluate(c.fen());
+    if (alive && t === token) barFor(a);
+  }
+
+  $(view, '.prev').onclick = () => step(-1);
+  $(view, '.next').onclick = () => step(1);
 
   function push(uci, extra = {}) {
     const m = uciMove(chess, uci);
@@ -110,6 +159,10 @@ export function trainer(view, { mode, lineId }) {
 
   /* ---------- user moves ---------- */
   async function onMove(from, to) {
+    if (viewing !== null) { // free board: playing from an earlier position replaces what came after
+      while (history.length > viewing) { chess.undo(); history.pop(); }
+      viewing = null;
+    }
     const fen = chess.fen();
     const piece = chess.get(from);
     const promo = piece.type === 'p' && /[18]$/.test(to) ? 'q' : '';
@@ -206,6 +259,7 @@ export function trainer(view, { mode, lineId }) {
 
   /* ---------- controls ---------- */
   function retry() {
+    viewing = null;
     chess.undo();
     history.pop();
     pending = null;
@@ -226,7 +280,7 @@ export function trainer(view, { mode, lineId }) {
       const fen = chess.fen();
       const a = await evaluate(fen);
       think(false);
-      if (!alive || fen !== chess.fen() || !a.lines[0].pv[0]) return;
+      if (!alive || viewing !== null || fen !== chess.fen() || !a.lines[0].pv[0]) return;
       const uci = a.lines[0].pv[0];
       board.arrow(uci);
       const n = node()?.children.find((c) => c.uci === uci);
@@ -258,6 +312,7 @@ export function trainer(view, { mode, lineId }) {
     token++;
     chess.reset();
     history = [];
+    viewing = null;
     clean = true; finished = false; pending = null; hinted = false;
     board.badge(null);
     board.arrow(null);
@@ -278,7 +333,7 @@ export function trainer(view, { mode, lineId }) {
   function controls() {
     const el = $(view, '.controls');
     let list;
-    if (mode === 'analyse') list = [btn('Undo', undo, false, !history.length), btn('Reset', restart), btn('Best move', hint, true, pending === 'check' || chess.isGameOver())];
+    if (mode === 'analyse') list = [btn('Undo', undo, false, !history.length || viewing !== null), btn('Reset', restart), btn('Best move', hint, true, pending === 'check' || viewing !== null || chess.isGameOver())];
     else if (finished) {
       list = [btn('Again', restart), btn('Analyse', () => {
         sessionStorage.setItem('nu.from', JSON.stringify(history.map((h) => h.uci)));
@@ -289,8 +344,11 @@ export function trainer(view, { mode, lineId }) {
         location.hash = `#/train/${mode}/${next.id}`;
       }, true)];
     } else if (pending === 'retry') list = [btn('Try again', retry, true)];
-    else list = [btn('Restart', restart, false, !history.length), btn('Hint', hint, true, !!pending || !myTurn())];
+    else list = [btn('Restart', restart, false, !history.length), btn('Hint', hint, true, !!pending || viewing !== null || !myTurn())];
     el.replaceChildren(...list);
+    const busy = pending === 'reply' || pending === 'check';
+    $(view, '.prev').disabled = busy || (viewing ?? history.length) === 0;
+    $(view, '.next').disabled = busy || viewing === null;
   }
 
   function start() {
